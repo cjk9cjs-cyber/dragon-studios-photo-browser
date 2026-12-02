@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>How to use Dragon Studios Photo Browser v0.5.0</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; background: #101114; color: #e7eef6;
+      font: 16px/1.5 Segoe UI, sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 24px 72px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 32px 0 8px; color: #8eb8ef; }
+    p, li { color: #d5deea; }
+    .version { color: #9aa6b8; margin: 0 0 24px; }
+    code { color: #8eb8ef; }
+    ol, ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>How to use Dragon Studios Photo Browser</h1>
+  <p class="version">Version 0.5.0</p>
+  <p>This app is a catalog for photos on this PC and on network drives, including RAW. Ratings, captions, and keywords stay in the catalog. The photo file changes only when you open it in another editor.</p>
+
+  <h2>Install and open</h2>
+  <ol>
+    <li>Run <code>DragonStudiosPhotoBrowser-Setup-0.5.0.exe</code>.</li>
+    <li>Choose a folder if you do not want the default location, then install.</li>
+    <li>Open <strong>Dragon Studios Photo Browser</strong> from the desktop or the Start menu.</li>
+    <li>Open <strong>How to</strong> from the Start menu any time you want this guide.</li>
+  </ol>
+
+  <h2>Updates</h2>
+  <p>Each time the app starts, it looks for a newer version. If one is published, a window tells you and you can download and install it. The catalog, ratings, and keywords stay on this PC. <strong>Help → Check for updates…</strong> looks again whenever you want. Uncheck the box in that window to stop the check at startup.</p>
+
+  <h2>First start</h2>
+  <p>A window asks you to choose the main photo folder. That scan is for searching photos by keyword. The time depends on how many photos there are. A folder on a network drive can take a while, and you can cancel it.</p>
+  <ul>
+    <li><strong>Skip</strong> closes the window until the next time the app starts.</li>
+    <li><strong>Never</strong> stops that window from appearing again.</li>
+    <li><strong>OK</strong> lets you choose the folder and starts the scan.</li>
+  </ul>
+  <p><strong>File → Catalog Photos</strong> starts that same scan whenever you want. When it finishes, a window tells you how many photos were checked and how many still have no keywords.</p>
+
+  <h2>Browse</h2>
+  <p>The folder list is on the left. Open a drive, a mapped network drive, or type a path such as <code>\\server\share\photos</code>. Double-click a folder in the grid. <strong>Up</strong> goes to the parent folder immediately. The app opens your home folder when one is set. Use <strong>File → Set current folder as home</strong>.</p>
+  <p>The window reopens at the size it had when you closed it.</p>
+
+  <h2>Keywords and search</h2>
+  <p>Select a photo. In the side panel, type keywords separated by commas and click <strong>Save</strong>. That stores them in the catalog. The search box finds those keywords, plus the name, caption, camera, and lens, across every indexed photo.</p>
+  <p><strong>Needs keywords</strong> lists photos that still have none. Keywords already stored in the photo file are copied in during a scan.</p>
+
+  <h2>View a photo</h2>
+  <p>Double-click a photo. Use Fit, Fit width, 100%, or the zoom buttons so it fits the screen. <strong>Close</strong> is on the right. Escape also closes the photo. The window X closes the whole app.</p>
+  <p>EXIF appears in the side panel when the file has it.</p>
+
+  <h2>Edit in another program</h2>
+  <p>Right-click a photo and choose an editor. <strong>Choose another editor…</strong> adds a program on this PC. The original file opens in that program.</p>
+
+  <h2>Ratings</h2>
+  <p>Press 1 through 5 to rate the selected photo. Press 0 to clear the rating. Color labels are in the side panel.</p>
+
+  <h2>Database</h2>
+  <p>The catalog database stays on this PC. <strong>Database → Back up catalog</strong> saves a copy. <strong>Database → Choose backup folder…</strong> picks where those copies go. <strong>Use default backup folder</strong> puts them back in the catalog folder. Compact, clear cache, and remove missing photos are on that same menu. None of those change the photo files.</p>
+</main>
+</body>
+</html>
