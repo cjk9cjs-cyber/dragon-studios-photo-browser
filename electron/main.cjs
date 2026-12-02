@@ -115,9 +115,47 @@ function rememberWindow(window, state) {
   writeWindowState(state);
 }
 
+const splashMs = 5000;
+
+function createSplash() {
+  const splash = new BrowserWindow({
+    width: 460,
+    height: 300,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    center: true,
+    show: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    backgroundColor: '#0B1220',
+    icon: iconPath,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+  splash.loadFile(path.join(__dirname, 'splash.html'));
+  return splash;
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function createWindow() {
+  const splash = createSplash();
+  const shownAt = Date.now();
   startPackagedServer();
-  await waitFor(startUrl);
+  try {
+    await waitFor(startUrl);
+  } catch (error) {
+    if (!splash.isDestroyed()) splash.close();
+    throw error;
+  }
+  const remaining = splashMs - (Date.now() - shownAt);
+  if (remaining > 0) await wait(remaining);
   const saved = readWindowState();
   const state = {
     x: saved.x,
@@ -131,7 +169,7 @@ async function createWindow() {
     height: saved.height,
     minWidth: 960,
     minHeight: 640,
-    title: 'Dragon Studios Photo Browser v0.5.0',
+    title: 'Dragon Studios Photo Browser v0.5.1',
     icon: iconPath,
     backgroundColor: '#101114',
     autoHideMenuBar: true,
@@ -163,6 +201,7 @@ async function createWindow() {
   window.once('ready-to-show', () => {
     if (saved.maximized) window.maximize();
     window.show();
+    if (!splash.isDestroyed()) splash.close();
   });
   await window.loadURL(startUrl);
 }

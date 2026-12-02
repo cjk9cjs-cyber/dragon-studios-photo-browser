@@ -638,8 +638,8 @@ export default function App() {
     }
   }
 
-  async function runUpdateCheck() {
-    setUpdateOpen(true);
+  async function runUpdateCheck(openDialog = true) {
+    if (openDialog) setUpdateOpen(true);
     setUpdateInfo((current) => ({ ...(current || {}), phase: 'checking', message: 'Checking GitHub Releases…', updateAvailable: false }));
     try {
       setUpdateInfo(await api.checkUpdate());
@@ -716,12 +716,12 @@ export default function App() {
         onRemoveMissing={() => askDatabase('missing')}
         onShowFolder={() => api.revealCatalog().catch((error) => flash(error.message))}
         onAbout={() => setDbDialog({ kind: 'about' })}
+        onCheckUpdate={() => { setDbDialog({ kind: 'about' }); runUpdateCheck(false); }}
         onGuide={() => api.openGuide().catch((error) => flash(error.message))}
-        onCheckUpdate={runUpdateCheck}
       />
       {updateInfo?.updateAvailable && !updateOpen && (
         <div className="update-bar">
-          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.0'}.`}</span>
+          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.1'}.`}</span>
           <button type="button" onClick={() => setUpdateOpen(true)}>Download & install</button>
         </div>
       )}
@@ -1024,9 +1024,12 @@ export default function App() {
       <DatabaseDialog
         dialog={dbDialog}
         busy={dbBusy}
-        onClose={() => { if (!dbBusy) setDbDialog(null); }}
+        update={dbDialog?.kind === 'about' ? updateInfo : null}
+        onClose={() => { if (!dbBusy && updateInfo?.phase !== 'downloading') setDbDialog(null); }}
         onConfirm={runDatabase}
         onReveal={() => api.revealCatalog().catch((error) => flash(error.message))}
+        onCheckUpdate={() => runUpdateCheck(false)}
+        onDownloadUpdate={downloadUpdate}
       />
     </div>
   );

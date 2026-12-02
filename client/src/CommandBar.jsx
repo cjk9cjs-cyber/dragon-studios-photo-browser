@@ -209,19 +209,26 @@ export default function CommandBar({
   );
 }
 
-export function DatabaseDialog({ dialog, busy, onClose, onConfirm, onReveal }) {
+export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onReveal, onCheckUpdate, onDownloadUpdate }) {
   if (!dialog) return null;
   if (dialog.kind === 'about') {
+    const checking = update?.phase === 'checking' || update?.phase === 'downloading';
     return (
       <div className="modal-back">
         <div className="modal">
           <h2>Dragon Studios Photo Browser</h2>
           <p>CJ Schmit</p>
           <p>Dragon Spit Studios</p>
-          <p>Version 0.5.0</p>
+          <p>Version 0.5.1</p>
           <p>A catalog for local and network photos, including RAW. Ratings, captions, and keywords stay in the database. The photo file changes only when you open it in an editor.</p>
+          {update?.message && <p>{update.message}</p>}
+          {update?.phase === 'downloading' && <progress className="update-progress" max="100" value={update.progress || 0} />}
           <div className="modal-actions">
-            <button type="button" className="gold" onClick={onClose}>Close</button>
+            <button type="button" onClick={onClose} disabled={update?.phase === 'downloading'}>Close</button>
+            <button type="button" onClick={onCheckUpdate} disabled={checking}>{checking ? 'Checking…' : 'Check for updates'}</button>
+            {update?.updateAvailable && update?.release?.hasInstaller && update?.phase !== 'downloading' && (
+              <button type="button" className="gold" onClick={onDownloadUpdate}>Download & install</button>
+            )}
           </div>
         </div>
       </div>
