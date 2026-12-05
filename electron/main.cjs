@@ -169,7 +169,7 @@ async function createWindow() {
     height: saved.height,
     minWidth: 960,
     minHeight: 640,
-    title: 'Dragon Studios Photo Browser v0.5.3',
+    title: 'Dragon Studios Photo Browser v0.5.4',
     icon: iconPath,
     backgroundColor: '#101114',
     autoHideMenuBar: true,

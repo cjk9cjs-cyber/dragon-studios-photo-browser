@@ -1,5 +1,4 @@
 import express from 'express';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +10,7 @@ import { closeListing } from './listing.js';
 import { canon, dataDir } from './paths.js';
 import { cancelScan, enqueue, getJob, listFolders, queueSize, startScan } from './scanner.js';
 import { getDrives, pickFolder } from './system.js';
-import { APP_VERSION, cancelDownload, checkForUpdate, downloadUpdate, launchInstaller, openReleasePage, updateStatus } from './updates.js';
+import { APP_VERSION, cancelDownload, checkForUpdate, downloadUpdate, launchInstaller, openReleasePage, openWindowsTarget, updateStatus } from './updates.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 47321);
@@ -31,8 +30,7 @@ app.post('/api/guide', wrap(async (_req, res) => {
     ? process.env.DRAGON_GUIDE
     : path.join(root, 'guide', 'How to use Dragon Studios Photo Browser.html');
   if (!fs.existsSync(guide)) throw new Error('The How to guide was not found.');
-  const child = spawn('cmd.exe', ['/d', '/c', 'start', '', guide], { detached: true, windowsHide: true, stdio: 'ignore' });
-  child.unref();
+  openWindowsTarget(guide);
   res.json({ ok: true });
 }));
 

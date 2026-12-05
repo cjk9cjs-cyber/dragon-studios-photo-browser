@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dataDir, ensureDataDir } from './paths.js';
 
-export const APP_VERSION = '0.5.3';
+export const APP_VERSION = '0.5.4';
 const REPO = 'cjk9cjs-cyber/dragon-studios-photo-browser';
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
 const RELEASES_URL = `https://github.com/${REPO}/releases`;
@@ -262,17 +262,28 @@ export function cancelDownload() {
   downloadAbort?.abort();
 }
 
+function quoteCmd(value) {
+  return `"${String(value).replace(/"/g, '')}"`;
+}
+
+// A .cmd file keeps the quotes intact. Passing them through cmd /c makes Windows look for "\\".
+export function openWindowsTarget(file, { delay = false } = {}) {
+  const script = path.join(updatesDir(), delay ? 'launch-setup.cmd' : `open-${Date.now()}.cmd`);
+  const lines = ['@echo off'];
+  if (delay) lines.push('ping 127.0.0.1 -n 4 >nul');
+  lines.push(`start "" ${quoteCmd(file)}`);
+  if (!delay) lines.push('del "%~f0"');
+  fs.writeFileSync(script, `${lines.join('\r\n')}\r\n`, 'utf8');
+  const child = spawn('cmd.exe', ['/d', '/c', script], { detached: true, stdio: 'ignore', windowsHide: true });
+  child.unref();
+}
+
 export function launchInstaller() {
   if (!state.installerPath || !fs.existsSync(state.installerPath)) {
     throw new Error('Download the update before installing it.');
   }
-  const installer = state.installerPath.replace(/"/g, '');
-  // Start an independent command, then let this app exit before setup looks for it.
-  const child = spawn('cmd.exe', [
-    '/d', '/c', 'start', '', 'cmd', '/d', '/c',
-    `ping 127.0.0.1 -n 4 >nul & start "" "${installer}"`,
-  ], { detached: true, stdio: 'ignore', windowsHide: true });
-  child.unref();
+  // Give this app time to quit before setup checks whether it is still running.
+  openWindowsTarget(state.installerPath, { delay: true });
   return { ok: true, path: state.installerPath };
 }
 
@@ -287,7 +298,6 @@ export function openReleasePage(url) {
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || !parsed.pathname.startsWith(`/${REPO}`)) {
     throw new Error('That release page could not be opened.');
   }
-  const child = spawn('cmd.exe', ['/d', '/c', 'start', '', parsed.href], { detached: true, windowsHide: true, stdio: 'ignore' });
-  child.unref();
+  openWindowsTarget(parsed.href);
   return { ok: true };
 }

@@ -219,7 +219,7 @@ export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onRev
           <img className="about-logo" src="/logo.png" alt="" />
           <div className="about-identity">
             <h2 id="about-title">Dragon Studios Photo Browser</h2>
-            <p className="about-version">Version 0.5.3</p>
+            <p className="about-version">Version 0.5.4</p>
           </div>
           <p className="about-maker"><span>By</span> SchmitForge</p>
           {(update?.message || update?.phase === 'downloading') && (
