@@ -1,6 +1,6 @@
 {
   "name": "dragon-studios-photo-browser",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -14,11 +14,15 @@
     "installer": "node scripts/make-installer.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "exiftool-vendored": "^35.21.0",
     "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.34.5"
+  },
+  "overrides": {
+    "sharp": "$sharp"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",

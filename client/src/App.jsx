@@ -546,7 +546,9 @@ export default function App() {
   let statusLine = toast;
   if (!statusLine && status?.job?.status === 'running') {
     const seen = status.job.seen.toLocaleString();
-    statusLine = status.job.purpose === 'keywords'
+    statusLine = status.job.phase === 'tagging'
+      ? `Adding keywords from the photo… ${(status.job.tagged || 0).toLocaleString()} of ${(status.job.tagTotal || 0).toLocaleString()}`
+      : status.job.purpose === 'keywords'
       ? (status.job.recursive
         ? `Finding photos that need keywords… ${seen} photos in ${status.job.folders} folders`
         : `Checking this folder for photos that need keywords… ${seen} photos`)
@@ -721,7 +723,7 @@ export default function App() {
       />
       {updateInfo?.updateAvailable && !updateOpen && (
         <div className="update-bar">
-          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.2'}.`}</span>
+          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.3'}.`}</span>
           <button type="button" onClick={() => setUpdateOpen(true)}>Download & install</button>
         </div>
       )}
@@ -994,7 +996,7 @@ export default function App() {
         <div className="modal-back">
           <div className="modal" role="dialog" aria-labelledby="library-title">
             <h2 id="library-title">Choose your photo library</h2>
-            <p>This scan is for searching your photos by keyword. The app looks through a main folder and every subfolder, and copies keywords already stored in a photo file or in ACDSee into the catalog. The photo files are not changed.</p>
+            <p>This scan is for searching your photos by keyword. The app copies keywords already stored in a photo file or in ACDSee. For a photo that still has none, it looks at the picture and adds keywords. The photo files are not changed.</p>
             <p>How long it takes depends on how many photos there are. A folder on a network drive can take a while. You can cancel the scan after you click OK.</p>
             <p>Skip closes this until the next time the app starts. Never stops the prompt.</p>
             <div className="modal-actions">

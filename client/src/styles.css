@@ -304,6 +304,57 @@ footer span:last-child { color: var(--faint); }
 .modal h2 { margin: 0; font-size: 16px; }
 .modal p { margin: 0; color: var(--muted); line-height: 1.45; }
 .modal-actions { justify-content: flex-end; }
+.modal.about {
+  width: min(400px, 100%);
+  padding: 28px 24px 18px;
+  gap: 16px;
+  justify-items: center;
+  background:
+    radial-gradient(120% 70% at 50% -20%, rgba(142, 184, 239, 0.18), transparent 58%),
+    var(--panel);
+}
+.modal.about .about-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px rgba(142, 184, 239, 0.35), 0 16px 32px rgba(0, 0, 0, 0.35);
+}
+.about-identity { text-align: center; }
+.modal.about h2 { font-size: 18px; font-weight: 650; letter-spacing: 0.01em; }
+.about-version {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.modal.about .about-maker {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.modal.about .about-maker span {
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.about-status { width: 100%; display: grid; gap: 8px; text-align: center; }
+.modal.about .modal-actions { width: 100%; }
+.modal.about .modal-actions button { flex: 1; padding: 8px 10px; }
 .update-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 12px; background: #1c3148; border-bottom: 1px solid var(--gold); color: var(--text);

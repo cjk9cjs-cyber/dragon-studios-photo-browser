@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { importAcdseeKeywords } from './acdsee.js';
-import { assetsNeedingWork, invalidateFolder, markMissing, upsertPhotos } from './db.js';
+import { emptyKeywordAssets, fillEmptyKeywords, assetsNeedingWork, invalidateFolder, markMissing, upsertPhotos } from './db.js';
+import { tagPhoto } from './tagger.js';
 import { extension, isPhoto } from './formats.js';
 import { enrich } from './images.js';
 import { listDirectory } from './listing.js';
@@ -132,6 +133,29 @@ async function walk(dir, recursive, force, my) {
   }
 }
 
+async function tagRemaining(root, recursive, my) {
+  const folder = root.toLowerCase();
+  const prefix = folder.endsWith('\\') ? folder : `${folder}\\`;
+  const targets = emptyKeywordAssets().filter((asset) => {
+    const parent = path.dirname(asset.path).toLowerCase();
+    if (!recursive) return parent === folder;
+    const full = asset.path.toLowerCase();
+    return full === folder || full.startsWith(prefix);
+  });
+  job = { ...job, phase: 'tagging', tagged: 0, tagTotal: targets.length };
+  for (const asset of targets) {
+    if (my !== token) return;
+    try {
+      const words = await tagPhoto(asset);
+      if (words.length) fillEmptyKeywords([{ id: asset.id, keywords: words }]);
+    } catch (error) {
+      console.error(`[dragon] keywords ${asset.path}: ${error.message}`);
+    }
+    if (my !== token) return;
+    job = { ...job, tagged: (job.tagged || 0) + 1 };
+  }
+}
+
 export function startScan(folderPath, { recursive = false, force = false, purpose = 'index' } = {}) {
   const root = canon(folderPath);
   const my = ++token;
@@ -147,7 +171,7 @@ export function startScan(folderPath, { recursive = false, force = false, purpos
     started: Date.now(),
   };
   walk(root, !!recursive, !!force, my)
-    .then(() => {
+    .then(async () => {
       if (my !== token) return;
       if (job?.purpose === 'keywords') {
         try {
@@ -157,6 +181,8 @@ export function startScan(folderPath, { recursive = false, force = false, purpos
           console.error(`[dragon] ACDSee keywords: ${error.message}`);
         }
       }
+      if (my !== token) return;
+      if (job?.purpose === 'keywords') await tagRemaining(root, !!recursive, my);
       if (my !== token) return;
       job = { ...job, status: 'done', finished: Date.now() };
     })

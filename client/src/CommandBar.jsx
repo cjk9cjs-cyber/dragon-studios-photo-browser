@@ -215,14 +215,19 @@ export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onRev
     const checking = update?.phase === 'checking' || update?.phase === 'downloading';
     return (
       <div className="modal-back">
-        <div className="modal">
+        <div className="modal about" role="dialog" aria-labelledby="about-title">
           <img className="about-logo" src="/logo.png" alt="" />
-          <h2>Dragon Studios Photo Browser</h2>
-          <p>CJ Schmit</p>
-          <p>Dragon Spit Studios</p>
-          <p>Version 0.5.2</p>
-          {update?.message && <p>{update.message}</p>}
-          {update?.phase === 'downloading' && <progress className="update-progress" max="100" value={update.progress || 0} />}
+          <div className="about-identity">
+            <h2 id="about-title">Dragon Studios Photo Browser</h2>
+            <p className="about-version">Version 0.5.3</p>
+          </div>
+          <p className="about-maker"><span>By</span> SchmitForge</p>
+          {(update?.message || update?.phase === 'downloading') && (
+            <div className="about-status">
+              {update?.message && <p>{update.message}</p>}
+              {update?.phase === 'downloading' && <progress className="update-progress" max="100" value={update.progress || 0} />}
+            </div>
+          )}
           <div className="modal-actions">
             <button type="button" onClick={onClose} disabled={update?.phase === 'downloading'}>Close</button>
             <button type="button" onClick={onCheckUpdate} disabled={checking}>{checking ? 'Checking…' : 'Check for updates'}</button>
