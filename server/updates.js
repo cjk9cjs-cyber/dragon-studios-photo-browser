@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dataDir, ensureDataDir } from './paths.js';
 
-export const APP_VERSION = '0.5.1';
+export const APP_VERSION = '0.5.2';
 const REPO = 'cjk9cjs-cyber/dragon-studios-photo-browser';
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
 const RELEASES_URL = `https://github.com/${REPO}/releases`;
@@ -266,7 +266,12 @@ export function launchInstaller() {
   if (!state.installerPath || !fs.existsSync(state.installerPath)) {
     throw new Error('Download the update before installing it.');
   }
-  const child = spawn(state.installerPath, [], { detached: true, stdio: 'ignore' });
+  const installer = state.installerPath.replace(/"/g, '');
+  // Start an independent command, then let this app exit before setup looks for it.
+  const child = spawn('cmd.exe', [
+    '/d', '/c', 'start', '', 'cmd', '/d', '/c',
+    `ping 127.0.0.1 -n 4 >nul & start "" "${installer}"`,
+  ], { detached: true, stdio: 'ignore', windowsHide: true });
   child.unref();
   return { ok: true, path: state.installerPath };
 }

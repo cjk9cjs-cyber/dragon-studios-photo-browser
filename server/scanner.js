@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { importAcdseeKeywords } from './acdsee.js';
 import { assetsNeedingWork, invalidateFolder, markMissing, upsertPhotos } from './db.js';
 import { extension, isPhoto } from './formats.js';
 import { enrich } from './images.js';
@@ -147,6 +148,15 @@ export function startScan(folderPath, { recursive = false, force = false, purpos
   };
   walk(root, !!recursive, !!force, my)
     .then(() => {
+      if (my !== token) return;
+      if (job?.purpose === 'keywords') {
+        try {
+          const imported = importAcdseeKeywords();
+          if (imported.updated) console.log(`[dragon] Copied ACDSee keywords onto ${imported.updated} photos`);
+        } catch (error) {
+          console.error(`[dragon] ACDSee keywords: ${error.message}`);
+        }
+      }
       if (my !== token) return;
       job = { ...job, status: 'done', finished: Date.now() };
     })

@@ -44,6 +44,8 @@ for (const size of sizes) {
   if (size === 256) {
     const png = await sharp(svg, { density: 384 }).resize(256, 256).png().toBuffer();
     fs.writeFileSync(path.join(root, 'electron', 'icon.png'), png);
+    fs.mkdirSync(path.join(root, 'client', 'public'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'client', 'public', 'logo.png'), png);
   }
 }
 

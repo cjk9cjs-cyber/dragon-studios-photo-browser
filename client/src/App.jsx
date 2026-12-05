@@ -721,13 +721,13 @@ export default function App() {
       />
       {updateInfo?.updateAvailable && !updateOpen && (
         <div className="update-bar">
-          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.1'}.`}</span>
+          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.2'}.`}</span>
           <button type="button" onClick={() => setUpdateOpen(true)}>Download & install</button>
         </div>
       )}
       <header className="topbar">
         <div className="brand">
-          <span>DS</span>
+          <img className="brand-logo" src="/logo.png" alt="" />
           <div>
             <strong>Dragon Studios</strong>
             <em>Photo Browser</em>
@@ -994,7 +994,7 @@ export default function App() {
         <div className="modal-back">
           <div className="modal" role="dialog" aria-labelledby="library-title">
             <h2 id="library-title">Choose your photo library</h2>
-            <p>This scan is for searching your photos by keyword. The app looks through a main folder and every subfolder, and copies keywords already stored in a photo file into the catalog. The photo files are not changed.</p>
+            <p>This scan is for searching your photos by keyword. The app looks through a main folder and every subfolder, and copies keywords already stored in a photo file or in ACDSee into the catalog. The photo files are not changed.</p>
             <p>How long it takes depends on how many photos there are. A folder on a network drive can take a while. You can cancel the scan after you click OK.</p>
             <p>Skip closes this until the next time the app starts. Never stops the prompt.</p>
             <div className="modal-actions">

@@ -201,8 +201,8 @@ export function saveMetadata(asset, meta) {
   let keywords = current.keywords || '[]';
   let caption = current.caption;
   let rating = num(current.rating) || 0;
+  if ((keywords === '[]' || keywords === '') && meta.fileKeywords.length) keywords = JSON.stringify(meta.fileKeywords);
   if (firstRead) {
-    if (keywords === '[]' && meta.fileKeywords.length) keywords = JSON.stringify(meta.fileKeywords);
     if (!caption && meta.fileCaption) caption = meta.fileCaption;
     if (!rating && meta.fileRating) rating = Math.max(0, Math.min(5, meta.fileRating));
   }
@@ -369,6 +369,44 @@ export function saveBookmark(bookmarkPath, label) {
 
 export function deleteBookmark(bookmarkPath) {
   db.prepare('DELETE FROM bookmarks WHERE path = ?').run(bookmarkPath);
+}
+
+export function emptyKeywordAssets() {
+  return db.prepare(`
+    SELECT id, path FROM assets
+    WHERE missing = 0 AND (keywords = '[]' OR keywords = '')
+  `).all();
+}
+
+export function fillEmptyKeywords(updates) {
+  const stmt = db.prepare(`UPDATE assets SET keywords = ? WHERE id = ? AND (keywords = '[]' OR keywords = '')`);
+  let updated = 0;
+  const batch = 1000;
+  for (let start = 0; start < updates.length; start += batch) {
+    const slice = updates.slice(start, start + batch);
+    db.exec('BEGIN');
+    try {
+      for (const update of slice) {
+        const seen = new Set();
+        const words = [];
+        for (const word of update.keywords) {
+          const cleaned = String(word || '').trim();
+          const key = cleaned.toLowerCase();
+          if (!cleaned || seen.has(key)) continue;
+          seen.add(key);
+          words.push(cleaned);
+          if (words.length === 50) break;
+        }
+        if (!words.length) continue;
+        updated += stmt.run(JSON.stringify(words), update.id).changes || 0;
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  return updated;
 }
 
 export function countNeedingKeywords() {
