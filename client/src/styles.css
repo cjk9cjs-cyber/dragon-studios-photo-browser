@@ -355,6 +355,38 @@ footer span:last-child { color: var(--faint); }
 .about-status { width: 100%; display: grid; gap: 8px; text-align: center; }
 .modal.about .modal-actions { width: 100%; }
 .modal.about .modal-actions button { flex: 1; padding: 8px 10px; }
+.modal.update { width: min(440px, 100%); }
+.modal.update .update-body {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+  padding-top: 4px;
+}
+.modal.update .update-notes {
+  max-height: 140px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+  color: var(--muted);
+  line-height: 1.45;
+  background: #101318;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.modal.update .update-progress { width: 100%; }
+.modal.update .check-row {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.modal.update .check-row input { accent-color: var(--gold); }
+.modal.update .modal-actions button { white-space: nowrap; }
 .update-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 12px; background: #1c3148; border-bottom: 1px solid var(--gold); color: var(--text);

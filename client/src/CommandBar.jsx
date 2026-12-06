@@ -219,9 +219,9 @@ export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onRev
           <img className="about-logo" src="/logo.png" alt="" />
           <div className="about-identity">
             <h2 id="about-title">Dragon Studios Photo Browser</h2>
-            <p className="about-version">Version 0.5.4</p>
+            <p className="about-version">Version 0.5.5</p>
           </div>
-          <p className="about-maker"><span>By</span> SchmitForge</p>
+          <p className="about-maker"><span>By</span> SchmitForge Digital</p>
           {(update?.message || update?.phase === 'downloading') && (
             <div className="about-status">
               {update?.message && <p>{update.message}</p>}
@@ -302,18 +302,31 @@ export function UpdateDialog({
   const size = release?.installerSize
     ? ` (${(release.installerSize / (1024 * 1024)).toFixed(1)} MB)`
     : '';
+  const title = downloading
+    ? 'Downloading update'
+    : (info?.updateAvailable ? 'Update available' : 'Check for updates');
+  const versionText = info?.updateAvailable && release?.version
+    ? `Version ${release.version}`
+    : (info?.current ? `Version ${info.current}` : null);
   return (
     <div className="modal-back">
-      <div className="modal" role="dialog" aria-labelledby="update-title">
-        <h2 id="update-title">{info?.updateAvailable ? `Update ${release?.version}` : 'Check for updates'}</h2>
-        <p>{info?.message || 'Checking GitHub Releases…'}</p>
-        {info?.updateAvailable && (
-          <p>
-            {`Download and install ${release?.version || 'the update'}${size}? The app verifies the download, opens the Windows setup, and closes. Your catalog stays on this PC.`}
-          </p>
-        )}
-        {release?.notes && <pre className="update-notes">{release.notes}</pre>}
-        {downloading && <progress className="update-progress" max="100" value={info.progress || 0} />}
+      <div className="modal about update" role="dialog" aria-labelledby="update-title">
+        <img className="about-logo" src="/logo.png" alt="" />
+        <div className="about-identity">
+          <h2 id="update-title">{title}</h2>
+          {versionText && <p className="about-version">{versionText}</p>}
+        </div>
+        <p className="about-maker"><span>By</span> SchmitForge Digital</p>
+        <div className="update-body">
+          <p>{info?.message || 'Checking GitHub Releases…'}</p>
+          {info?.updateAvailable && (
+            <p>
+              {`Download and install ${release?.version || 'the update'}${size}? The app verifies the download, opens the Windows setup, and closes. Your catalog stays on this PC.`}
+            </p>
+          )}
+          {release?.notes && <pre className="update-notes">{release.notes}</pre>}
+          {downloading && <progress className="update-progress" max="100" value={info.progress || 0} />}
+        </div>
         <label className="check-row">
           <input type="checkbox" checked={checkOnStart} onChange={(event) => onToggleCheck(event.target.checked)} />
           Check for updates automatically on startup

@@ -723,7 +723,7 @@ export default function App() {
       />
       {updateInfo?.updateAvailable && !updateOpen && (
         <div className="update-bar">
-          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.4'}.`}</span>
+          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.5'}.`}</span>
           <button type="button" onClick={() => setUpdateOpen(true)}>Download & install</button>
         </div>
       )}
