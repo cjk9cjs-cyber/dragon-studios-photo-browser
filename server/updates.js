@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dataDir, ensureDataDir } from './paths.js';
 
-export const APP_VERSION = '0.5.5';
+export const APP_VERSION = '0.5.6';
 const REPO = 'cjk9cjs-cyber/dragon-studios-photo-browser';
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
 const RELEASES_URL = `https://github.com/${REPO}/releases`;

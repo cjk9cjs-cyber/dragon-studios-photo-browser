@@ -341,9 +341,9 @@ footer span:last-child { color: var(--faint); }
   padding-top: 16px;
   border-top: 1px solid var(--line);
   color: var(--text);
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 .modal.about .about-maker span {
   color: var(--faint);
