@@ -88,6 +88,7 @@ export default function CommandBar({
   onAbout,
   onGuide,
   onCheckUpdate,
+  onLicense,
 }) {
   const [open, setOpen] = useState(null);
   const barRef = useRef(null);
@@ -162,6 +163,7 @@ export default function CommandBar({
         </Menu>
         <Menu id="help" label="Help" open={open === 'help'} onOpen={setOpen} onClose={() => setOpen(null)}>
           <Item onClick={() => pick(onGuide)}>How to…</Item>
+          <Item onClick={() => pick(onLicense)}>License…</Item>
           <Item onClick={() => pick(onCheckUpdate)}>Check for updates…</Item>
           <Item onClick={() => pick(onAbout)}>About Dragon Studios</Item>
         </Menu>
@@ -219,7 +221,7 @@ export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onRev
           <img className="about-logo" src="/logo.png" alt="" />
           <div className="about-identity">
             <h2 id="about-title">Dragon Studios Photo Browser</h2>
-            <p className="about-version">Version 0.5.6</p>
+            <p className="about-version">Version 1.0.0</p>
           </div>
           <p className="about-maker"><span>By</span> SchmitForge Digital</p>
           {(update?.message || update?.phase === 'downloading') && (
@@ -281,6 +283,49 @@ export function DatabaseDialog({ dialog, busy, update, onClose, onConfirm, onRev
           <button className="gold" type="submit" disabled={!!busy}>{busy ? 'Working…' : dialog.confirm}</button>
         </div>
       </form>
+    </div>
+  );
+}
+
+export function LicenseDialog({ license, licenseKey, error, busy, onKey, onActivate, onCopy, onClose }) {
+  if (!license) return null;
+  const licensed = license.state === 'licensed';
+  const expired = license.state === 'expired';
+  const title = licensed ? 'Licensed' : (expired ? 'Trial ended' : 'Trial');
+  const detail = licensed
+    ? `${license.licensee ? `Licensed to ${license.licensee}. ` : ''}This license does not expire.`
+    : (expired
+      ? 'The 30-day trial has ended. Enter a license key to continue.'
+      : `${license.daysLeft} ${license.daysLeft === 1 ? 'day' : 'days'} left in the trial. A license does not expire.`);
+  return (
+    <div className="modal-back">
+      <div className="modal about license" role="dialog" aria-labelledby="license-title">
+        <img className="about-logo" src="/logo.png" alt="" />
+        <div className="about-identity">
+          <h2 id="license-title">{title}</h2>
+          <p className="about-version">{licensed ? 'Perpetual' : '30-day trial'}</p>
+        </div>
+        <p className="about-maker"><span>By</span> SchmitForge Digital</p>
+        <div className="license-body">
+          <p>{detail}</p>
+          <p className="license-id">{license.licenseId}</p>
+          <button type="button" onClick={onCopy}>Copy license id</button>
+          {!licensed && (
+            <textarea
+              className="license-key"
+              value={licenseKey}
+              placeholder="License key"
+              spellCheck={false}
+              onChange={(event) => onKey(event.target.value)}
+            />
+          )}
+          {error && <p className="license-error">{error}</p>}
+        </div>
+        <div className="modal-actions">
+          {!expired && <button type="button" onClick={onClose}>Close</button>}
+          {!licensed && <button type="button" className="gold" disabled={busy || !licenseKey.trim()} onClick={onActivate}>{busy ? 'Checking…' : 'Activate'}</button>}
+        </div>
+      </div>
     </div>
   );
 }

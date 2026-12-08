@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, crumbs, parentPath } from './api.js';
-import CommandBar, { DatabaseDialog, UpdateDialog } from './CommandBar.jsx';
+import CommandBar, { DatabaseDialog, LicenseDialog, UpdateDialog } from './CommandBar.jsx';
 import FolderPane from './FolderPane.jsx';
 import Inspector from './Inspector.jsx';
 import { ContextMenu, FolderMenu, ManageEditors, NameEditorDialog } from './Menus.jsx';
@@ -71,6 +71,11 @@ export default function App() {
   const [checkOnStart, setCheckOnStart] = useState(true);
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [license, setLicense] = useState(null);
+  const [licenseOpen, setLicenseOpen] = useState(false);
+  const [licenseKey, setLicenseKey] = useState('');
+  const [licenseError, setLicenseError] = useState('');
+  const [licenseBusy, setLicenseBusy] = useState(false);
 
   const reqRef = useRef(0);
   const loadRef = useRef(null);
@@ -219,7 +224,7 @@ export default function App() {
   const viewerAsset = assets.find((asset) => asset.id === viewerId) || null;
   const viewerIndex = viewerAsset ? assets.findIndex((asset) => asset.id === viewerAsset.id) : -1;
   const savedHere = !!(location?.type === 'folder' && bookmarks.some((bookmark) => bookmark.path === location.path));
-  const hotkeys = !viewerAsset && !menu && !naming && !manage && !picking && !dbDialog && !askLibrary && !scanDone && !updateOpen;
+  const hotkeys = !viewerAsset && !menu && !naming && !manage && !picking && !dbDialog && !askLibrary && !scanDone && !updateOpen && !licenseOpen;
 
   function openFolder(folder) {
     const cleaned = String(folder || '').trim().replace(/^["']|["']$/g, '');
@@ -266,6 +271,11 @@ export default function App() {
       setAskLibrary(prompt);
       setCheckOnStart(data.checkForUpdates !== false);
       if (next) openFolderRef.current(next);
+      api.license().then((result) => {
+        if (stop) return;
+        setLicense(result);
+        if (result.state === 'expired') setLicenseOpen(true);
+      }).catch(() => {});
       if (data.checkForUpdates !== false) {
         window.setTimeout(() => {
           if (stop) return;
@@ -720,10 +730,17 @@ export default function App() {
         onAbout={() => setDbDialog({ kind: 'about' })}
         onCheckUpdate={() => { setDbDialog({ kind: 'about' }); runUpdateCheck(false); }}
         onGuide={() => api.openGuide().catch((error) => flash(error.message))}
+        onLicense={() => { setLicenseError(''); setLicenseOpen(true); }}
       />
+      {license?.state === 'trial' && !licenseOpen && (
+        <div className="update-bar trial-bar">
+          <span>{`${license.daysLeft} ${license.daysLeft === 1 ? 'day' : 'days'} left in your trial.`}</span>
+          <button type="button" onClick={() => { setLicenseError(''); setLicenseOpen(true); }}>Enter license</button>
+        </div>
+      )}
       {updateInfo?.updateAvailable && !updateOpen && (
         <div className="update-bar">
-          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '0.5.6'}.`}</span>
+          <span>{`A newer version is available — ${updateInfo.release?.version || 'update'}. You have ${updateInfo.current || '1.0.0'}.`}</span>
           <button type="button" onClick={() => setUpdateOpen(true)}>Download & install</button>
         </div>
       )}
@@ -992,7 +1009,33 @@ export default function App() {
           </div>
         </div>
       )}
-      {askLibrary && (
+      {licenseOpen && (
+        <LicenseDialog
+          license={license}
+          licenseKey={licenseKey}
+          error={licenseError}
+          busy={licenseBusy}
+          onKey={(value) => { setLicenseKey(value); setLicenseError(''); }}
+          onCopy={() => navigator.clipboard.writeText(license?.licenseId || '').then(() => flash('Copied the license id')).catch(() => flash('Could not copy the license id'))}
+          onActivate={async () => {
+            setLicenseBusy(true);
+            try {
+              const result = await api.activateLicense(licenseKey);
+              setLicense(result);
+              setLicenseKey('');
+              setLicenseError('');
+              setLicenseOpen(false);
+              flash(result.licensee ? `Licensed to ${result.licensee}` : 'License activated');
+            } catch (error) {
+              setLicenseError(error.message);
+            } finally {
+              setLicenseBusy(false);
+            }
+          }}
+          onClose={() => { if (license?.state !== 'expired') setLicenseOpen(false); }}
+        />
+      )}
+      {askLibrary && license?.state !== 'expired' && (
         <div className="modal-back">
           <div className="modal" role="dialog" aria-labelledby="library-title">
             <h2 id="library-title">Choose your photo library</h2>

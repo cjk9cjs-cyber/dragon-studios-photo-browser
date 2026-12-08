@@ -10,6 +10,7 @@ import { closeListing } from './listing.js';
 import { canon, dataDir } from './paths.js';
 import { cancelScan, enqueue, getJob, listFolders, queueSize, startScan } from './scanner.js';
 import { getDrives, pickFolder } from './system.js';
+import { activateLicense, licenseStatus } from './license.js';
 import { APP_VERSION, cancelDownload, checkForUpdate, downloadUpdate, launchInstaller, openReleasePage, openWindowsTarget, updateStatus } from './updates.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +24,24 @@ function wrap(fn) {
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, version: APP_VERSION });
+});
+
+app.get('/api/license', (_req, res) => {
+  res.json(licenseStatus());
+});
+
+app.post('/api/license', wrap(async (req, res) => {
+  res.json(activateLicense(req.body?.key || ''));
+}));
+
+app.use((req, res, next) => {
+  if (!req.path.startsWith('/api')) return next();
+  if (req.path === '/api/health' || req.path === '/api/license' || req.path.startsWith('/api/updates')) return next();
+  if (licenseStatus().state === 'expired') {
+    res.status(402).json({ error: 'The trial has ended. Enter a license to continue.' });
+    return;
+  }
+  next();
 });
 
 app.post('/api/guide', wrap(async (_req, res) => {

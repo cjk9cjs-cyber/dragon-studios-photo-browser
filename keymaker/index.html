@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>License Keys</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #171a20;
+      --line: #313743;
+      --text: #e7eef6;
+      --muted: #9aa6b8;
+      --gold: #8eb8ef;
+      --gold-ink: #0c1828;
+      --danger: #e7a0a0;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+    main {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 24px 18px;
+      gap: 12px;
+    }
+    img.logo { width: 64px; height: 64px; border-radius: 14px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: 0.01em; }
+    .version {
+      margin: 2px 0 0;
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .maker { margin: 8px 0 0; font-size: 16px; font-weight: 700; }
+    .maker span {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    form, .result { width: min(420px, 100%); display: grid; gap: 8px; }
+    .result { flex: 1; min-height: 0; grid-template-rows: auto minmax(72px, 1fr) auto auto; }
+    .hint.ok { color: var(--text); }
+    label { color: var(--muted); font-size: 12px; }
+    .id-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    input, textarea, button { font: inherit; color: inherit; }
+    input, textarea {
+      width: 100%;
+      background: #101318;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 8px 10px;
+    }
+    textarea {
+      height: 100%;
+      min-height: 72px;
+      resize: none;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    input:focus, textarea:focus, button:focus-visible {
+      outline: 1px solid var(--gold);
+      outline-offset: 1px;
+    }
+    .actions, .result-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .result-actions { justify-content: space-between; }
+    button {
+      border: 1px solid var(--line);
+      background: #1e222b;
+      border-radius: 2px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.gold {
+      background: var(--gold);
+      color: var(--gold-ink);
+      border-color: transparent;
+      font-weight: 650;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .error { margin: 0; color: var(--danger); min-height: 1.2em; }
+    .rule { width: min(420px, 100%); border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="icon.png" alt="" />
+    <div>
+      <h1>License Keys</h1>
+      <p class="version">Dragon Studios Photo Browser</p>
+    </div>
+    <p class="maker"><span>By</span> SchmitForge Digital</p>
+    <hr class="rule" />
+    <form id="form">
+      <label for="name">Customer name</label>
+      <input id="name" name="name" autocomplete="name" />
+      <label for="user">License id</label>
+      <div class="id-row">
+        <input id="user" name="user" spellcheck="false" placeholder="S-1-5-21-…" />
+        <button type="button" id="this-pc">This PC</button>
+      </div>
+      <p class="hint">The customer copies this from Help → License in the photo browser.</p>
+      <p class="error" id="error" role="status"></p>
+      <div class="actions">
+        <button type="submit" class="gold" id="create">Create key</button>
+      </div>
+    </form>
+    <div class="result">
+      <label for="key">License key</label>
+      <textarea id="key" readonly spellcheck="false"></textarea>
+      <div class="result-actions">
+        <button type="button" id="backup">Back up signing key</button>
+        <button type="button" id="copy" disabled>Copy key</button>
+      </div>
+      <p class="hint" id="backup-note"></p>
+    </div>
+  </main>
+  <script>
+    const form = document.getElementById('form');
+    const nameInput = document.getElementById('name');
+    const userInput = document.getElementById('user');
+    const error = document.getElementById('error');
+    const keyBox = document.getElementById('key');
+    const copyButton = document.getElementById('copy');
+    const createButton = document.getElementById('create');
+
+    function showError(message) {
+      error.textContent = message || '';
+    }
+
+    document.getElementById('this-pc').addEventListener('click', async () => {
+      showError('');
+      try {
+        const result = await window.keymaker.thisUser();
+        if (!result.ok) throw new Error(result.error);
+        userInput.value = result.user;
+        userInput.focus();
+      } catch (err) {
+        showError(err.message || 'Could not read this PC.');
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showError('');
+      const name = nameInput.value.trim();
+      const user = userInput.value.trim();
+      if (!name) {
+        showError('Enter the customer name.');
+        nameInput.focus();
+        return;
+      }
+      createButton.disabled = true;
+      try {
+        const result = await window.keymaker.issue({ name, user });
+        if (!result.ok) throw new Error(result.error);
+        keyBox.value = result.token;
+        copyButton.disabled = false;
+        keyBox.focus();
+        keyBox.select();
+      } catch (err) {
+        keyBox.value = '';
+        copyButton.disabled = true;
+        showError(err.message || 'Could not create a key.');
+      } finally {
+        createButton.disabled = false;
+      }
+    });
+
+    const backupNote = document.getElementById('backup-note');
+    document.getElementById('backup').addEventListener('click', async () => {
+      backupNote.textContent = '';
+      backupNote.className = 'hint';
+      try {
+        const result = await window.keymaker.backup();
+        if (!result || result.canceled) return;
+        if (!result.ok) throw new Error(result.error);
+        backupNote.textContent = 'Saved a backup of the signing key.';
+        backupNote.className = 'hint ok';
+      } catch (err) {
+        backupNote.textContent = err.message || 'Could not save the backup.';
+        backupNote.className = 'hint error';
+      }
+    });
+
+    copyButton.addEventListener('click', async () => {
+      if (!keyBox.value) return;
+      await window.keymaker.copy(keyBox.value);
+      copyButton.textContent = 'Copied';
+      setTimeout(() => { copyButton.textContent = 'Copy key'; }, 1200);
+    });
+  </script>
+</body>
+</html>

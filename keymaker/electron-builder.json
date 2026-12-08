@@ -1,0 +1,44 @@
+{
+  "appId": "com.schmitforge.keymaker",
+  "productName": "Dragon Studios Key Maker",
+  "asar": true,
+  "npmRebuild": false,
+  "extraMetadata": {
+    "main": "keymaker/main.js",
+    "version": "1.0.0",
+    "description": "Create perpetual licenses for Dragon Studios Photo Browser."
+  },
+  "directories": {
+    "output": "release/keymaker",
+    "buildResources": "keymaker"
+  },
+  "files": [
+    "package.json",
+    "keymaker/main.js",
+    "keymaker/preload.cjs",
+    "keymaker/index.html",
+    "keymaker/issue.js",
+    "keymaker/sid.js",
+    "keymaker/icon.png",
+    "keymaker/icon.ico",
+    "!node_modules/**"
+  ],
+  "win": {
+    "icon": "icon.ico",
+    "target": ["nsis"],
+    "signExecutable": false
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "allowElevation": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Dragon Studios Key Maker",
+    "installerIcon": "icon.ico",
+    "uninstallerIcon": "icon.ico",
+    "artifactName": "DragonStudiosKeyMaker-Setup-${version}.exe",
+    "include": "installer.nsh"
+  }
+}

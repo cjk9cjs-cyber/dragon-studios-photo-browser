@@ -387,6 +387,26 @@ footer span:last-child { color: var(--faint); }
 }
 .modal.update .check-row input { accent-color: var(--gold); }
 .modal.update .modal-actions button { white-space: nowrap; }
+.modal.license { width: min(460px, 100%); }
+.license-body { width: 100%; display: grid; gap: 10px; text-align: center; }
+.license-id {
+  margin: 0;
+  color: var(--text);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+.license-key { min-height: 84px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }
+.license-body > button {
+  justify-self: center;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  padding: 6px 10px;
+  border-radius: 2px;
+}
+.license-error { color: var(--danger); }
+.trial-bar { background: #1a2433; }
 .update-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 12px; background: #1c3148; border-bottom: 1px solid var(--gold); color: var(--text);

@@ -63,6 +63,8 @@ export const api = {
   cancelUpdate: () => send('/api/updates/cancel', {}),
   installUpdate: () => send('/api/updates/install', {}),
   openRelease: (url) => send('/api/updates/open', url ? { url } : {}),
+  license: () => request('/api/license'),
+  activateLicense: (key) => send('/api/license', { key }),
 };
 
 export const LABELS = [
